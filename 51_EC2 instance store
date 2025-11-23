@@ -1,0 +1,180 @@
+🟦 Контекст
+
+Это лекция из курса по AWS Developer Associate.
+Здесь объясняется EC2 Instance Store — тип локального диска, который физически встроен в сервер, на котором запущена ваш EC2-инстанс.
+Главный нюанс: Instance Store даёт очень высокую производительность, но данные на нём не сохраняются, если инстанс остановить или удалить. То есть это эпhemeral storage (временное хранилище).
+
+🟩 Саммари
+
+EC2 Instance Store — это локальный физический диск на хост-сервере EC2. Он обеспечивает экстремальную скорость I/O и идеально подходит для временных данных: кэшей, буферов, scratch-файлов.
+
+Но:
+
+если инстанс остановить/терминировать — всё будет потеряно;
+
+если сервер выйдет из строя — данные тоже исчезнут;
+
+AWS не гарантирует долговременное хранение, поэтому ответственность за репликацию/бэкапы — полностью на вас.
+
+Для долгосрочного хранения использовать EBS, а Instance Store — только для временных задач, требующих максимальной скорости.
+
+🟧 Полный перевод текста
+
+Теперь мы увидели способ подключить сетевой диск к нашим EC2-инстансам. У таких типов дисков хорошая, хотя и ограниченная производительность. Я говорил “ограниченная”, потому что производительность действительно очень хорошая, но иногда вам нужно что-то ещё быстрее — и для этого подходит аппаратный диск, физически подключённый к серверу, на котором работает ваш EC2-инстанс.
+
+EC2-инстанс — это виртуальная машина, но она работает на реальном физическом сервере. Некоторые серверы имеют собственные диски, подключённые напрямую к оборудованию. Специальные типы EC2-инстансов могут использовать такой диск — он называется EC2 Instance Store. Это локальный жёсткий диск, физически находящийся в сервере.
+
+Зачем используется Instance Store?
+Он обеспечивает улучшенную производительность I/O, высокую пропускную способность и идеально подходит, когда вам нужна очень высокая скорость диска.
+
+Но есть важное ограничение:
+если вы останавливаете или терминируете EC2-инстанс, у которого есть Instance Store, все данные на этом диске будут потеряны. Поэтому Instance Store считается эпhemeral storage — временным хранилищем, не подходящим для долговременного хранения данных.
+
+Где применять Instance Store?
+Для буферов, кэшей, временных файлов, scratch-данных — то есть всего, что не требуется сохранять навсегда.
+
+Для долговременного хранения гораздо лучше подходит, например, EBS.
+
+Также важно помнить: если физический сервер EC2 выйдет из строя, данные Instance Store тоже потеряются, потому что диск физически привязан к этому серверу. Поэтому если вы решите использовать Instance Store, вы полностью несёте ответственность за репликацию, бэкапы и устойчивость данных.
+
+Что касается “высокой производительности”, вот пример.
+Если посмотреть на семейство инстансов I3, у них есть Instance Store. Их показатели Read IOPS и Write IOPS могут достигать 3.3 миллиона и 1.4 миллиона соответственно. Для сравнения: EBS-том типа gp2 может обеспечить около 32 тысяч IOPS. Разница колоссальная.
+
+Но это просто иллюстрация.
+Для экзамена важно помнить: если видите вопрос о сверхвысокой производительности локального диска EC2 — это Instance Store.
+
+So we've seen a way to attach a network drive
+
+onto our EC2 Instances
+
+but they have limited performance
+
+and I said with cause because it's a really good performance
+
+but sometimes you want something even higher performance
+
+and that is going to be a hardware disk
+
+attached onto you EC2 Instance.
+
+So the EC2 Instance is a virtual machine
+
+but it is obviously attached to a real hardware server.
+
+And some of these servers do have disk space
+
+that is attached directly you know,
+
+with a physical connection onto the server.
+
+And so a special type of EC2 Instance can leverage
+
+something called an EC2 Instance Store,
+
+which is the name of the hardware,
+
+the hard drive attached to the physical server.
+
+So what we do with EC2 Instance Store,
+
+we use them for better I/O performance.
+
+We also make sure that they have good through put
+
+and so on, so they're a great choice
+
+when you want to have extremely high disk performance.
+
+But the caveat is that if you stop
+
+or you terminate your EC2 Instance,
+
+that has an Instance Store,
+
+then the storage will be lost.
+
+And therefore it's called an ephemeral storage
+
+so that means that the EC2 Instance Store
+
+can not be used as a durable long term place
+
+to store your data.
+
+So what is a good use case for it then?
+
+Well if you have a buffer, a cache,
+
+you want to have scratch data or temporary content,
+
+this would be a great place to do these things
+
+but not for long term storage.
+
+For long term storage, EBS for example
+
+is a great use case.
+
+Finally, in case the on the line server
+
+of the EC2 Instance does fail,
+
+then you'll risk to have a dear loss
+
+because the hardware attached to the EC2 Instance
+
+will fail as well.
+
+So if you do decide to use an EC2 Instance Store,
+
+then it is your entire responsibility
+
+to make sure that you back it up
+
+and that you replicate it correctly based on your needs.
+
+So what I mean by better performance,
+
+this is just an example to illustrate it,
+
+don't need to know it.
+
+But if you look at for example,
+
+the Instance size of I3 dot something,
+
+there is an Instance Store attached
+
+to these kinds of instances
+
+and if you look at the Read IOPS
+
+and the Write IOPS
+
+which correspond to how many I/O operations
+
+we can do per second.
+
+Then you can see at some of these random Read IOPS
+
+and Write IOPS can reach 3.3 million or 1.4 million,
+
+for the most performant one.
+
+And to put this in comparison
+
+with an EBS volume of type BP2 for example,
+
+you can reach thirty two thousand IOPS.
+
+So this is a lot more.
+
+But again, it's just to illustrate my point
+
+from an exam perspective anytime you see very
+
+high performance hardware attached volume
+
+for your EC2 Instances, think local EC2 Instance Store.
+
+That's it.
